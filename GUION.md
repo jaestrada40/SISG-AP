@@ -104,7 +104,7 @@ Gestionamos los riesgos en cuatro pasos: preparar, conducir, comunicar y mantene
 Usamos una escala de tres niveles y una RBS por categorías. Hay un riesgo crítico, el R2. Los altos son la sobrecarga de un integrante, la fuga de datos de salud, la declaración de IA y los formatos de otros grupos. El resto son medios o bajos. Las categorías sin riesgo propio, como costo y clima, están justificadas.
 
 ### 28 · Registro de riesgos y respuestas
-El registro tiene 14 riesgos, cada uno con estrategia, responsable y reserva en horas. El R2, el crítico, se mitiga adelantando el ETL con datos reales. El R8, la declaración de IA, se mitiga con un apéndice y una lista de verificación obligatoria. El R3, datos de salud en el almacén, se evita: solo hay datos sintéticos. Y el R6 ya ocurrió, porque sumamos MFA, roles y auditoría, y se gestionó con control de cambios.
+El registro tiene 13 riesgos activos, porque el R1 ya se cerró, y cada uno con estrategia, responsable y reserva en horas. El R2, el crítico, se mitiga adelantando el ETL con datos reales. El R8, la declaración de IA, se mitiga con un apéndice y una lista de verificación obligatoria. El R3, datos de salud en el almacén, se evita: solo hay datos sintéticos. Y el R6 ya ocurrió, porque sumamos MFA, roles y auditoría, y se gestionó con control de cambios.
 
 ### 29 · Modelo NIST: del evento al impacto
 Para seguridad usamos el modelo de NIST: fuente de amenaza, evento, vulnerabilidad, condición predisponente, probabilidad e impacto. Un ejemplo: un atacante con credenciales robadas descarga datos de pacientes. Lo reducimos con MFA, roles, bloqueo por intentos y auditoría. Antes de publicar la aplicación faltan HTTPS y la cookie HttpOnly.
