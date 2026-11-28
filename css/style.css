@@ -43,6 +43,8 @@ body.dk-full .top { display: none; } body.dk-full #app { grid-template-rows: min
 .dk-bar { height: 4px; background: var(--line); } .dk-bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .35s; }
 #dk-index { position: absolute; right: 14px; top: 94px; z-index: 20; width: 380px; max-height: 72vh; overflow-y: auto; padding: 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 5px 5px 0 var(--ink); }
 #dk-index h3 { margin: 2px 6px 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#dk-q { position: sticky; top: -12px; width: 100%; margin: 0 0 6px; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 7px; background: var(--card); color: inherit; font: inherit; font-size: 12px; }
+#dk-index button[hidden] { display: none; }
 #dk-index button { display: flex; gap: 10px; width: 100%; padding: 5px 8px; border: 0; border-radius: 7px; background: none; text-align: left; font-size: 12px; }
 #dk-index button:hover, #dk-index button[aria-current="true"] { background: var(--lime); color: #1d1b18; } #dk-index i { font-style: normal; color: var(--muted); font-weight: 700; }
 
@@ -136,7 +138,7 @@ body.dk-full .top { display: none; } body.dk-full #app { grid-template-rows: min
 
 /* supuestos */
 .sup { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .sup section { opacity: .12; transform: translateY(10px); transition: .5s; } .sup section.on { opacity: 1; transform: none; }
-.sup li { font-size: 13.5px; } .roles .role { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); } .roles .role span { grid-column: 1; color: var(--muted); font-size: 12.5px; } .roles .role .badge { grid-row: 1 / 3; grid-column: 2; align-self: center; } .roles small { display: block; margin-top: 8px; }
+.sup li { font-size: 13.5px; } .roles .role { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); } .roles .role span { grid-column: 1; color: var(--muted); font-size: 12.5px; } .roles .role .badge, .roles .role .who { grid-row: 1 / 3; grid-column: 2; align-self: center; } .roles .role .who { font-style: normal; font-weight: 700; font-size: 12.5px; text-align: right; } .roles small { display: block; margin-top: 8px; }
 
 /* hitos */
 .tl { position: relative; height: 270px; margin: 8px 0 4px; }

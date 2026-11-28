@@ -91,8 +91,7 @@
     const list = (arr) => `<ul>${arr.map((x) => `<li>${fmt(x.charAt(0).toUpperCase() + x.slice(1))}</li>`).join("")}</ul>`;
     b.innerHTML = `<div class="sup"><section class="card"><h3>Supuestos</h3>${list(A.supuestos)}</section><section class="card"><h3>Restricciones</h3>${list(A.restricciones)}</section>
       <section class="card"><h3>Autoridad del director de proyecto</h3>${list(A.autoridad)}</section>
-      <section class="card roles"><h3>Roles</h3>${A.roles.rows.map((r) => `<div class="role"><b>${esc(r[0])}</b><span>${fmt(r[1])}</span>${K.badge("por asignar", "pend")}</div>`).join("")}
-        <small>La asignación de personas es una acción pendiente del grupo (acta, sección 9).</small></section></div>
+      <section class="card roles"><h3>Roles</h3>${A.roles.rows.map((r) => `<div class="role"><b>${esc(r[0])}</b><span>${fmt(r[1])}</span><em class="who">${fmt(r[2])}</em></div>`).join("")}</section></div>
       <p class="foot">Equipo: ${esc(A.miembros)}.</p>`;
     const c = $$(".sup > section", b); ctx.builds(4, (i) => c.forEach((e, k) => e.classList.toggle("on", k <= i)));
   });
@@ -105,8 +104,7 @@
     const pos = (d) => 4 + ((d.getTime() - t0) / (t1 - t0)) * 92;
     const now = new Date(), inRange = now >= ms[0].d && now <= new Date(2026, 10, 30), todayPct = inRange ? K.clamp(4 + ((Math.min(now.getTime(), t1) - t0) / (t1 - t0)) * 92, 0, 98) : null;
     b.innerHTML = `<div class="tl"><div class="tl-line"><i></i></div>${ms.map((m, i) => `<div class="tl-m ${i % 2 ? "dn" : "up"}" style="left:${pos(m.d)}%;--d:${i * 120}ms"><span class="dot"></span><b>${esc(m.f)}</b><small>${fmt(m.t)}</small></div>`).join("")}${todayPct != null ? `<div class="tl-now" style="left:${todayPct}%"><span>hoy</span></div>` : ""}</div>
-      <div class="call warn"><b>Dato clave</b>${fmt(A.hitos_nota.replace("Dato clave: ", ""))}</div>
-      <div class="call info"><b>Fecha actualizada</b>El documento «Qué leer, qué presentar y qué entregar» fija la exposición el <strong>sábado 28 de noviembre de 2026</strong>; el acta conserva las fechas originales (20–21 de noviembre).</div>`;
+      <div class="call warn"><b>Dato clave</b>${fmt(A.hitos_nota.replace("Dato clave: ", "").replace(/^./, (c) => c.toUpperCase()))}</div>`;
     const ml = $$(".tl-m", b); ctx.builds(ml.length + 1, (i) => { $(".tl-line i", b).style.width = Math.min(100, (i / ml.length) * 100) + "%"; ml.forEach((e, k) => e.classList.toggle("on", k < i)); });
   });
 
@@ -143,7 +141,7 @@
       <aside class="eta-d"></aside></div><div class="call ok"><b>Avance posterior al corte</b>${esc(A.avance_posterior.replace("Avance posterior: ", ""))}</div>`;
     const d = $(".eta-d", b), rows = $$("tbody tr", b);
     const show = (i) => { rows.forEach((r, k) => r.classList.toggle("sel", k === i)); const r = e.rows[i];
-      d.innerHTML = `<span class="tag">${i === 0 ? "Predictiva" : "Ágil"}</span><h3>${esc(r[0])}</h3><h4>Sprint Goal</h4><p>${fmt(r[1])}</p><h4>Paquetes de la EDT</h4><p><code>${esc(r[2])}</code></p><h4>Definition of Done</h4><p class="dod">${fmt(r[3])}</p><h4>Estado al 24 de octubre</h4><p>${st(r[4])} <span class="mut">${fmt(r[4])}</span></p>`; };
+      d.innerHTML = `<span class="tag">${i === 0 ? "Predictiva" : "Ágil"}</span><h3>${esc(r[0])}</h3><h4>Sprint Goal</h4><p>${fmt(r[1])}</p><h4>Paquetes de la EDT</h4><p><code>${esc(r[2])}</code></p><h4>Definition of Done</h4><p class="dod">${fmt(r[3])}</p><h4>Estado actual</h4><p>${st(r[4])} <span class="mut">${fmt(r[4])}</span></p>`; };
     rows.forEach((r, i) => ctx.on(r, "click", () => show(i))); ctx.builds(e.rows.length, show);
   });
 

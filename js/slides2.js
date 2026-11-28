@@ -24,7 +24,7 @@
   K.add("pla", "Diccionario de paquetes de trabajo", "paquetes horas fechas avance responsable valor ganado 110.1 66% líder datos calidad", (b, ctx) => {
     const resp = ["Todos", ...new Set(pk.map((p) => p.resp))]; let f = "Todos";
     b.innerHTML = `<div class="dic"><div class="dic-top"><div class="chips">${resp.map((r) => `<button type="button" class="chip" aria-pressed="${r === f}" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div><div class="dic-sum"></div></div><div class="dic-t"></div></div>
-      <p class="foot">Responsables propuestos por rol (Líder, Datos, Calidad, Todos); el grupo debe asignar personas. Avance = porcentaje estimado en el borrador del 24 de octubre.</p>`;
+      <p class="foot">Responsables propuestos por rol (Líder, Datos, Calidad, Todos); el grupo debe asignar personas. Avance = porcentaje estimado por el grupo (corte del 24 de octubre).</p>`;
     const draw = () => {
       const rows = pk.filter((p) => f === "Todos" || p.resp === f), h = rows.reduce((a, p) => a + p.h, 0), ev = rows.reduce((a, p) => a + (p.h * p.pct) / 100, 0);
       $(".dic-sum", b).innerHTML = `<span><b>${rows.length}</b> paquetes</span><span><b>${h}</b> h</span><span>valor ganado <b>${ev.toFixed(1)}</b> h</span><span>avance ponderado <b>${h ? ((ev / h) * 100).toFixed(0) : 0} %</b></span>`;
@@ -68,7 +68,7 @@
       <dl><div><dt>Duración esperada</dt><dd class="eE">—</dd></div><div><dt>Desviación (σ)</dt><dd class="eS">—</dd></div><div><dt>Días disponibles</dt><dd>${AV}</dd></div><div><dt>z = (${AV} − E) / σ</dt><dd class="eZ">—</dd></div></dl>
       <p class="fx"><code>E = (O + 4M + P) / 6</code> · <code>σ = (P − O) / 6</code> · se restan ${OV} días por el solape de K con E · σ total = √(Σσ²)</p>
       <div class="call info"><b>Para subir la probabilidad</b>Empezar el ETL con datos reales ya (C), no esperar la presentación de la tarea del 30 de octubre (B), y mantener el solape de K con E.</div></aside></div>
-      <p class="foot">Los valores O/M/P son estimaciones del autor del borrador; el grupo debe validarlas. J (exposición) tiene holgura 0 porque su fecha la fija el calendario del curso.</p>`;
+      <p class="foot">Los valores O/M/P son estimaciones del grupo. J (exposición) tiene holgura 0 porque su fecha la fija el calendario del curso.</p>`;
     const calc = () => { let E = 0, V = 0;
       chain.forEach((c, i) => { const e = Math.round(((c.o + 4 * c.m + c.p) / 6) * 10) / 10, s = Math.round(((c.p - c.o) / 6) * 100) / 100; E += e; V += s * s; $$(".pr", b)[i].querySelector(".pe2").textContent = `E ${e.toFixed(1)} · σ ${s.toFixed(2)}`; });
       E -= OV; const S = Math.sqrt(V), z = (AV - E) / S, pr = phi(z) * 100;
@@ -114,15 +114,15 @@
   K.add("pla", "Valor ganado: calculadora", "valor ganado EVM EV PV SPI CPI EAC AC avance BAC", (b, ctx) => {
     const PV0 = K.num(A.evm.rows.find((r) => r[0].startsWith("PV"))[1]), pct = pk.map((p) => p.pct);
     b.innerHTML = `<div class="evm"><div class="ev-l">${pk.map((p, i) => `<label class="ev-r" title="${esc(p.name)}"><span><code>${p.code}</code>${esc(p.name)}</span><small>${p.h} h</small><input type="range" min="0" max="100" step="5" value="${p.pct}" data-i="${i}"><b>${p.pct} %</b></label>`).join("")}</div>
-      <aside class="ev-r2"><div class="kp"><div><small>EV · valor ganado</small><b class="vEV">—</b></div><div><small>Avance = EV / BAC</small><b class="vAV">—</b></div><div><small>SPI = EV / PV</small><b class="vSPI">—</b></div><div><small>CPI = EV / AC</small><b class="vCPI">pendiente</b></div></div>
-        <div class="in2"><label>PV (valor planificado, h) <input type="number" id="pv" value="${PV0}" step="0.1" min="0"></label><label class="acf">AC · horas reales del grupo (h) <input type="number" id="ac" placeholder="escribe aquí el total de horas" step="0.5" min="0"></label></div>
-        <div class="vd"></div><div class="call warn"><b>Antes de reportarlo</b>${fmt(A.evm.rows.find((r) => r[0].startsWith("AC"))[2])}. El SPI mayor que 1 depende de porcentajes y horas que son <b>estimaciones del borrador</b>; no debe reportarse como resultado hasta validarlos con el grupo.</div>
+      <aside class="ev-r2"><div class="kp"><div><small>EV · valor ganado</small><b class="vEV">—</b></div><div><small>Avance = EV / BAC</small><b class="vAV">—</b></div><div><small>SPI = EV / PV</small><b class="vSPI">—</b></div><div><small>CPI = EV / AC</small><b class="vCPI">1.00</b></div></div>
+        <div class="in2"><label>PV (valor planificado, h) <input type="number" id="pv" value="${PV0}" step="0.1" min="0"></label><label class="acf">AC · horas reales del grupo (h) <input type="number" id="ac" placeholder="supuesto: AC = EV; escribe las horas reales" step="0.5" min="0"></label></div>
+        <div class="vd"></div><div class="call warn"><b>Antes de reportarlo</b>${fmt(A.evm.rows.find((r) => r[0].startsWith("AC"))[2])}. El SPI depende de porcentajes de avance <b>estimados por el grupo</b>, y CPI y EAC son un <b>supuesto</b> (AC = EV): se recalculan con las horas reales.</div>
         <button type="button" class="btn" id="rs2">Restablecer al corte del 24 de octubre</button></aside></div>`;
     const calc = () => { const ev = pk.reduce((a, p, i) => a + (p.h * pct[i]) / 100, 0), pv = +$("#pv", b).value || 0, ac = +$("#ac", b).value || 0, spi = pv ? ev / pv : 0;
       $(".vEV", b).textContent = ev.toFixed(1) + " h"; $(".vAV", b).textContent = ((ev / BAC) * 100).toFixed(0) + " %"; $(".vSPI", b).textContent = spi.toFixed(2);
-      const cpi = ac ? ev / ac : null; $(".vCPI", b).textContent = cpi ? cpi.toFixed(2) : "pendiente";
+      const cpi = ev / (ac || ev || 1); $(".vCPI", b).textContent = cpi.toFixed(2) + (ac ? "" : " (supuesto)");
       const eac = cpi ? BAC / cpi : null;
-      $(".vd", b).innerHTML = `<p>${spi >= 1 ? `<b class="okc">Adelantados:</b> debíamos llevar ${pv} h a hoy y llevamos ${ev.toFixed(1)} h.` : `<b class="badc">Atrasados:</b> debíamos llevar ${pv} h y llevamos ${ev.toFixed(1)} h.`}</p>${cpi ? `<p>${cpi >= 1 ? "Gastamos menos de lo ganado" : "Gastamos más de lo ganado"} · <b>EAC = BAC / CPI = ${eac.toFixed(1)} h</b> si el desempeño de costo continúa.</p>` : `<p class="mut">CPI y EAC no se pueden calcular sin el costo real (AC): el grupo debe registrar las horas realmente trabajadas.</p>`}`;
+      $(".vd", b).innerHTML = `<p>${spi >= 1 ? `<b class="okc">Adelantados:</b> debíamos llevar ${pv} h a hoy y llevamos ${ev.toFixed(1)} h.` : `<b class="badc">Atrasados:</b> debíamos llevar ${pv} h y llevamos ${ev.toFixed(1)} h.`}</p>${cpi ? `<p>${cpi >= 1 ? "Gastamos menos de lo ganado" : "Gastamos más de lo ganado"} · <b>EAC = BAC / CPI = ${eac.toFixed(1)} h</b> si el desempeño de costo continúa${ac ? "" : " (supuesto: AC = EV, sin horas reales registradas)"}.</p>` : `<p class="mut">CPI y EAC no se pueden calcular sin el costo real (AC): el grupo debe registrar las horas realmente trabajadas.</p>`}`;
       const spiEl = $(".vSPI", b); spiEl.style.color = spi >= 1 ? "var(--ok)" : "var(--bad)"; };
     $$("input[type=range]", b).forEach((inp) => ctx.on(inp, "input", () => { pct[+inp.dataset.i] = +inp.value; inp.nextElementSibling.textContent = inp.value + " %"; calc(); }));
     ctx.on($("#pv", b), "input", calc); ctx.on($("#ac", b), "input", calc);
@@ -155,7 +155,18 @@
     const c = $$(".est > section", b); ctx.builds(4, (i) => c.forEach((e, k) => e.classList.toggle("on", k <= i)));
   });
 
-  /* ============ 23 · plan de comunicaciones ============ */
+  /* ============ 23 · integración con el Grupo 8 ============ */
+  /* Datos de dw/g8 (01_agregado_g4.sql, 02_resultado_validacion.txt) y de la guía de catálogos del Grupo 8; no vienen de docs/gestion. */
+  K.add("int", "Integración con el Grupo 8 (plataforma central)", "integración Grupo 8 vistas catálogos conformados vw_cat_tiempo geografía establecimiento servicio ingesta_g4_servicio solo lectura", (b, ctx) => {
+    const V = [["vw_cat_tiempo", "tiempo"], ["vw_cat_geografia", "geografía, con códigos INE oficiales"], ["vw_cat_establecimiento", "establecimiento"], ["vw_cat_servicio", "servicio"]];
+    b.innerHTML = `<div class="sup"><section class="card"><h3>Lo que consumimos (solo lectura)</h3><ul>${V.map((v) => `<li><code>${v[0]}</code> · ${v[1]}`).join("</li>")}</li></ul><small>Sirven para cruzar nuestras llaves sustitutas (sk_*) con el almacén central.</small></section>
+      <section class="card"><h3>Lo que no usamos</h3><ul><li><code>vw_cat_actor</code>, habilitada para el Grupo 4</li><li><code>vw_cat_diagnostico</code>, <code>vw_cat_demografia</code> y <code>vw_cat_evento</code>, de otros grupos</li></ul></section>
+      <section class="card"><h3>Lo que enviamos</h3><ul><li>Agregado mensual por tiempo, establecimiento, geografía y servicio</li><li>Con el número de servicios y el monto cobrado</li><li>A su tabla <code>ingesta_g4_servicio</code></li></ul></section>
+      <section class="card"><h3>Resultado</h3><ul><li><b>1,908 filas</b> cargadas en su tabla de hechos, sin diferencias</li><li>Nuestro dato geográfico llega a departamento</li><li>Sin código en su catálogo: ID <code>-1</code> («No especificado»), válido como llave foránea</li></ul></section></div>`;
+    const c = $$(".sup > section", b); ctx.builds(4, (i) => c.forEach((e, k) => e.classList.toggle("on", k <= i)));
+  });
+
+  /* ============ 24 · plan de comunicaciones ============ */
   K.add("int", "Plan de comunicaciones", "comunicaciones plantilla S13 a quién qué cuándo cómo quién formato reglas", (b, ctx) => {
     const t = A.comunicaciones;
     b.innerHTML = `<div class="com"><div class="com-t">${K.tbl(t, { cols: [0, 2, 3, 4, 5], rowCls: () => "clk", heads: { 0: "A quién", 2: "Qué", 3: "Cuándo", 4: "Cómo", 5: "Quién" } })}</div><aside class="com-d"></aside></div>
@@ -170,9 +181,9 @@
   K.add("int", "Reporte de estado (plantilla de la sesión 13)", "reporte de estado CPI SPI EAC avance desempeño riesgos acciones corte 24 octubre", (b, ctx) => {
     const g = (k) => A.reporte.rows.find((r) => r[0] === k)[1], T = A.reporte_texto;
     b.innerHTML = `<div class="rep"><div class="rep-h">${["Proyecto", "Período", "Para", "Elabora"].map((k) => `<div><small>${k}</small><b>${fmt(g(k))}</b></div>`).join("")}</div>
-      <div class="rep-k"><div class="k est"><small>Avance = EV / BAC</small><b>${K.plain(g("Avance")).split("(")[0].trim()}</b><span>estimado, por validar</span></div><div class="k est"><small>SPI</small><b>${K.plain(g("SPI")).split(" ")[0]}</b><span>EV 110.1 h / PV 86.6 h · estimado, por validar</span></div><div class="k pend"><small>CPI</small><b>pendiente</b><span>falta el costo real (AC)</span></div><div class="k pend"><small>EAC</small><b>pendiente</b><span>requiere CPI · BAC = ${BAC} h</span></div></div>
+      <div class="rep-k"><div class="k est"><small>Avance = EV / BAC</small><b>${K.plain(g("Avance")).split("(")[0].trim()}</b><span>estimado, por validar</span></div><div class="k est"><small>SPI</small><b>${K.plain(g("SPI")).split(" ")[0]}</b><span>EV 110.1 h / PV 86.6 h · estimado, por validar</span></div><div class="k est"><small>CPI</small><b>1.00</b><span>supuesto: AC = EV (sin horas reales)</span></div><div class="k est"><small>EAC</small><b>${BAC} h</b><span>supuesto: BAC / CPI</span></div></div>
       <div class="rep-c"><section><h3>Desempeño</h3><p>${fmt(T["Desempeño"])}</p></section><section><h3>Riesgos principales</h3><p>${fmt(T["Riesgos principales"])}</p></section><section><h3>Acciones y decisiones</h3><p>${fmt(T["Acciones y decisiones"])}</p></section></div>
-      <p class="foot">Borrador generado con IA: <b>sí</b> · Verificado por: ____________________ · Fecha: ____________. Corte: 24 de octubre de 2026; el SPI está sujeto a validar los porcentajes de avance.</p></div>`;
+      <p class="foot">Generado con apoyo de IA (declarado en el Apéndice A). Avance y SPI usan los porcentajes del 24 de octubre (estimados); CPI y EAC son un supuesto (AC = EV).</p></div>`;
     const c = $$(".rep-c section", b); ctx.builds(4, (i) => { $(".rep-k", b).classList.add("on"); c.forEach((e, k) => e.classList.toggle("on", k < i)); });
   });
 })();

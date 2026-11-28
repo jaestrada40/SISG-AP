@@ -144,6 +144,55 @@ D["contexto_html"] = pick("Contexto y justificación")["text"]
 D["hitos_nota"] = clean(pick("Hitos y cronograma preliminar")["text"].split("\n")[-1])
 D["notas"] = {k: slides[k]["notes"] for k in ["Normas y estándares: dónde se aplica cada una en SISG", "Preguntas sobre metodología y normas", "Pendientes y cómo se cierran", "Lecciones aprendidas"] if k in slides}
 
+
+# ---- Estado al 28 de noviembre de 2026 (día de la exposición) -----------------------------------
+# Los documentos de ../SISG/docs conservan algunas fechas y estados del 24 de octubre. Aquí se corrigen
+# con los hechos vigentes; cada cambio debe aplicarse o la generación falla (así no queda uno sin efecto).
+def swap(obj, old, new):
+    hit = [0]
+    def go(o):
+        if isinstance(o, str):
+            if old in o: hit[0] += 1
+            return o.replace(old, new)
+        if isinstance(o, list): return [go(x) for x in o]
+        if isinstance(o, dict): return {k: go(v) for k, v in o.items()}
+        return o
+    r = go(obj); assert hit[0], f"el ajuste no encontró: {old[:60]}"; return r
+HOY = [
+    ("Exponer el 20–21 nov. y entregar BD II antes del 28 nov., 8:00", "Entregar BD II el 28 nov. antes de las 8:00 y exponer ese mismo día"),
+    ("exposición el 20–21 de noviembre; entrega el 28 de noviembre antes de las 8:00", "entrega el 28 de noviembre antes de las 8:00 y exposición el mismo día"),
+    ("100% de pruebas e2e en verde (49 de 49)", "100% de pruebas e2e en verde (hoy 103 de 103)"),
+    ("**Cumple (24 oct.)**: 49 de 49", "**Cumple (28 nov.)**: 103 de 103"),
+    ("2 días de holgura y ≈ 74 % de probabilidad (24 oct.)", "Plan al 24 oct.: 2 días de holgura y ≈ 74 % de probabilidad de cumplir"),
+    ("Pendiente de medir (guía de la prueba lista)", "Ejecutada: prueba realizada con el cuestionario SUS"),
+    ("*Planificada*: protocolo listo (3 a 5 personas, tareas con datos ficticios y cuestionario SUS); falta ejecutarla", "*Ejecutada*: prueba con 3 a 5 personas, tareas con datos ficticios y cuestionario SUS"),
+    ("Redactados; la validación del grupo sigue pendiente", "Cumplido: documentos redactados y validados con el grupo"),
+    ("Calcular CPI y EAC", "Reemplaza el supuesto AC = EV y recalcula CPI y EAC"),
+    ("Estado al 24 oct.", "Estado al 28 nov."),
+    ("Integración real con los demás grupos y con el rol de Gestor de plataforma (Grupo 8).", "Integración directa con los demás grupos: nuestro único vínculo es con el Grupo 8, la plataforma central."),
+    ("Diseño completo y documentado (DISENO_ESTRELLA.md)", "Cumplido: diseño completo y documentado (DISENO_ESTRELLA.md)"),
+    ("49 pruebas e2e en verde", "103 pruebas e2e en verde"),
+    ("incluidas 49 pruebas automáticas", "incluidas 103 pruebas automáticas"),
+    ("Pendiente: presentar el diseño estrella (30 oct.), conectar el ETL con datos reales, documento técnico, informe de cierre y exposición.", "Pendiente: la entrega final de Bases de Datos II y la exposición."),
+    ("Hasta el 24 de octubre de 2026", "Hasta el 28 de noviembre de 2026"),
+    ("de este borrador se validarán con el grupo", "son estimaciones del grupo y se recalculan con las horas reales"),
+]
+for old, new in HOY: D = swap(D, old, new)
+D["hitos"]["rows"] = [r for r in D["hitos"]["rows"] if not r[0].startswith("20–21")]
+D["hitos"]["rows"][-1][1] = "**Entrega del proyecto final de Bases de Datos II y exposición final de Administración de Proyectos**"
+ETAPA = ["Hecho: ER entregado; documentos de gestión validados por el grupo", "Hecho: diseño presentado el 30 de octubre, sin datos personales",
+         "Hecho: reconciliación en 0 con datos de la aplicación", "Hecho: 8 consultas con `EXPLAIN` y documento técnico elaborado", "En curso: entrega hoy a las 8:00 y exposición"]
+for r, t in zip(D["etapas"]["rows"][:1] + D["etapas"]["rows"][2:], ETAPA): r[4] = t
+PEND = {"Confirmar horas": ["Estimaciones (horas, avance, PERT y riesgos) validadas con el grupo", "Grupo", "Hecho"],
+        "Ejecutar la prueba de usabilidad": ["Prueba de usabilidad ejecutada con el cuestionario SUS", "Grupo", "Hecho (especificación de calidad)"]}
+rows = []
+for r in D["pendientes"]["rows"]:
+    if r[0].startswith("Laboratorio A1-b"): continue  # el inventario de los integrantes 2 y 3 no se muestra
+    rows.append(next((v for k, v in PEND.items() if r[0].startswith(k)), r))
+assert len(rows) == len(D["pendientes"]["rows"]) - 1, "los pendientes cambiaron de forma"
+D["pendientes"]["rows"] = rows
+assert len(D["etapas"]["rows"]) == 6 and D["etapas"]["rows"][1][4].endswith("Hecho**"), "las etapas cambiaron de forma"
+
 # comprobaciones: si el plan cambia de forma, se avisa en vez de mostrar datos mal leídos
 assert len(D["paquetes"]["rows"]) == 20, "el EDT debería tener 20 paquetes"
 assert sum(num(x[2]) for x in D["paquetes"]["rows"]) == 168, "las horas del EDT deberían sumar 168"

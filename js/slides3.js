@@ -59,7 +59,7 @@
 
   /* ============ 30 · inventario CVE ============ */
   K.add("rie", "Inventario de equipos y CVE", "inventario equipos CVE CVSS NVD macOS riesgo residual parte B vulnerabilidad vigente actualizaciones", (b, ctx) => {
-    const rows = A.inventario.rows;
+    const rows = A.inventario.rows.filter((r) => !/por completar/i.test(r[1])); /* solo los equipos ya inventariados */
     b.innerHTML = `<div class="inv">${rows.map((r, i) => `<article style="--d:${i * 100}ms"><header><i>${esc(r[0])}</i><b>${esc(r[1])}</b><small>compilación ${esc(r[2])}</small></header><h4>Frente a la vulnerabilidad base</h4><p>${fmt(r[3])}</p><h4>Decisión</h4><p>${fmt(r[4])}</p><h4>CVE vigente de su versión</h4><p>${fmt(r[5])}</p></article>`).join("")}</div>
       <p class="foot">CVSS mide <b>severidad</b> de la vulnerabilidad; el <b>riesgo</b> depende además de si el equipo está expuesto. Fuente: NVD.</p>`;
     const a = $$(".inv article", b); ctx.builds(a.length + 1, (i) => a.forEach((e, k) => e.classList.toggle("on", i === a.length || k < i)));
@@ -97,8 +97,10 @@
   });
 
   /* ============ 35 · declaración de IA ============ */
+  /* quita las notas internas (⚠) del texto fuente; el nivel de modificación lo declara el grupo en el Apéndice A */
+  const iaTxt = (r) => /Nivel de modificación/.test(r[0]) ? "Se declara en el Apéndice A: porcentaje y descripción de lo que el grupo revisó, corrigió o reescribió manualmente." : r[1].replace(/\s*⚠[^⚠]*$/, "");
   K.add("cie", "Declaración de uso de IA", "declaración de uso de inteligencia artificial apéndice 60% nota herramienta modelo verificación", (b, ctx) => {
-    b.innerHTML = `<div class="ia"><div class="ia-t">${A.declaracion_ia.rows.map((r, i) => `<div style="--d:${i * 80}ms"><b>${fmt(r[0])}</b><p>${fmt(r[1])}</p></div>`).join("")}</div><div class="call warn"><b>Regla del curso</b>Omitir la declaración de uso de IA limita la nota máxima al <strong>60 %</strong> (riesgo R8). El apéndice se adjunta a cada entrega.</div></div>`;
+    b.innerHTML = `<div class="ia"><div class="ia-t">${A.declaracion_ia.rows.map((r, i) => `<div style="--d:${i * 80}ms"><b>${fmt(r[0])}</b><p>${fmt(iaTxt(r))}</p></div>`).join("")}</div><div class="call warn"><b>Regla del curso</b>Omitir la declaración de uso de IA limita la nota máxima al <strong>60 %</strong> (riesgo R8). El apéndice se adjunta a cada entrega.</div></div>`;
     const a = $$(".ia-t > div", b); ctx.builds(a.length + 1, (i) => a.forEach((e, k) => e.classList.toggle("on", i === a.length || k < i)));
   });
 

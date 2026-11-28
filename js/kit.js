@@ -30,7 +30,7 @@
 
   /* estado a partir del texto de los documentos: verde = cumplido, ámbar = en curso, rojo = pendiente */
   K.status = (txt) => {
-    const t = String(txt).toLowerCase();
+    const t = String(txt).replace(/[*_`]/g, "").trim().toLowerCase();
     if (/^(cumplido|cumple|hecho|implementad|resuelta|listo)/.test(t)) return "ok";
     if (/pendiente|por iniciar|por completar|por validar|sin dato/.test(t)) return "pend";
     return "run";
@@ -110,10 +110,15 @@
       <button type="button" id="dk-prev" title="Anterior (←)" aria-label="Anterior">←</button><button type="button" id="dk-next" title="Siguiente (→)" aria-label="Siguiente">→</button>
       <button type="button" id="dk-idx" title="Índice (I)">Índice</button><button type="button" id="dk-full" title="Pantalla completa (F)">Pantalla completa</button></div>
       <div class="dk-view"><div class="dk-slide" id="dk-slide"></div></div><div class="dk-bar"><i></i></div>
-      <aside id="dk-index" hidden><h3>Diapositivas</h3>${K.slides.map((s, i) => `<button type="button" data-i="${i}"><i>${String(i + 1).padStart(2, "0")}</i>${esc(s.title)}</button>`).join("")}</aside>`;
+      <aside id="dk-index" hidden><h3>Diapositivas</h3><input type="search" id="dk-q" placeholder="Buscar… ( / )" aria-label="Buscar diapositivas" autocomplete="off">${K.slides.map((s, i) => `<button type="button" data-i="${i}"><i>${String(i + 1).padStart(2, "0")}</i>${esc(s.title)}</button>`).join("")}</aside>`;
     K.$("#dk-prev", el).onclick = prev; K.$("#dk-next", el).onclick = next;
     K.$("#dk-idx", el).onclick = () => { const x = K.$("#dk-index", el); x.hidden = !x.hidden; if (!x.hidden) { const c = K.$('[aria-current="true"]', x); if (c) c.scrollIntoView({ block: "center" }); } };
     K.$$("#dk-index button", el).forEach((b) => (b.onclick = () => { K.$("#dk-index", el).hidden = true; K.go(+b.dataset.i + 1); }));
+    K.$("#dk-q", el).oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      K.$$("#dk-index button", el).forEach((b) => { const s = K.slides[+b.dataset.i]; b.hidden = !!q && !(s.title + " " + (s.text || "")).toLowerCase().includes(q); });
+    };
+    K.$("#dk-q", el).onkeydown = (e) => { if (e.key === "Enter") { const b = K.$$("#dk-index button", el).find((x) => !x.hidden); if (b) b.click(); } else if (e.key === "Escape") K.$("#dk-index", el).hidden = true; };
     K.$("#dk-full", el).onclick = toggleFull;
     addEventListener("resize", fit); new ResizeObserver(fit).observe(K.$(".dk-view", el));
     document.addEventListener("fullscreenchange", () => { document.body.classList.toggle("dk-full", !!document.fullscreenElement); setTimeout(fit, 60); });
@@ -126,6 +131,7 @@
       else if (e.key === "Home") K.go(1); else if (e.key === "End") K.go(K.slides.length);
       else if (e.key === "f" || e.key === "F") toggleFull();
       else if (e.key === "i" || e.key === "I") K.$("#dk-idx").click();
+      else if (e.key === "/") { e.preventDefault(); const x = K.$("#dk-index"); x.hidden = false; K.$("#dk-q").focus(); }
       else if (e.key === "Escape" && !K.$("#dk-index").hidden) K.$("#dk-index").hidden = true;
     });
   }
